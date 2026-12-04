@@ -1,15 +1,159 @@
 {% extends "base_menu.html" %}
 {% load crispy_forms_tags %}
+
+{% block head %}
+<style>
+  .bs-form-page, .bs-form-page * {
+    box-sizing: border-box;
+  }
+
+  .bs-form-page {
+    padding: 20px 0 48px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #0f172a;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .bs-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none !important;
+    margin-bottom: 16px;
+  }
+
+  .bs-back-link:hover {
+    color: #0f172a;
+  }
+
+  .bs-form-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 28px 32px;
+    box-shadow: 0 6px 20px -8px rgba(15, 23, 42, 0.08);
+  }
+
+  .bs-form-header {
+    padding-bottom: 16px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .bs-form-title {
+    margin: 0 0 4px 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .bs-form-subtitle {
+    margin: 0;
+    font-size: 14px;
+    color: #64748b;
+  }
+
+  .bs-form-card label {
+    font-weight: 600;
+    color: #334155;
+    font-size: 13.5px;
+    margin-bottom: 6px;
+  }
+
+  .bs-form-card .form-control {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-shadow: none;
+    padding: 8px 12px;
+    font-size: 14px;
+    color: #0f172a;
+  }
+
+  .bs-form-card .form-control:focus {
+    border-color: #0f172a;
+    box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+  }
+
+  .bs-form-actions {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .bs-btn-submit {
+    background: #0f172a;
+    color: #ffffff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .bs-btn-submit:hover {
+    background: #1e293b;
+  }
+
+  .bs-btn-cancel {
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 18px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #475569;
+    background: #ffffff;
+    text-decoration: none !important;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .bs-btn-cancel:hover {
+    background: #f8fafc;
+    color: #0f172a;
+  }
+</style>
+{% endblock %}
+
 {% block content %}
-<p>
-  <form action="" method="post" id="upload_form" enctype="multipart/form-data">
-    {% csrf_token %}
-    {{ form|crispy }}
-    <input type="submit" value="Submit">
-    <input type="submit" value="Cancel" onclick="window.location.href='{% url 'ads:all' %}';return false;">
-  </form>
-</p>
-<!-- https://stackoverflow.com/questions/2472422/django-file-upload-size-limit -->
+<div class="bs-form-page">
+  <a class="bs-back-link" href="{% url 'ads:all' %}">
+    <i class="fa fa-arrow-left"></i> Back to Book Listings
+  </a>
+
+  <div class="bs-form-card">
+    <div class="bs-form-header">
+      <h1 class="bs-form-title">
+        {% if form.instance.pk %}Edit Book Listing{% else %}Post a New Book{% endif %}
+      </h1>
+      <p class="bs-form-subtitle">
+        Add accurate details, price, cover photo, and comma-separated tags for better searchability.
+      </p>
+    </div>
+
+    <form action="" method="post" id="upload_form" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form|crispy }}
+
+      <div class="bs-form-actions">
+        <button type="submit" class="bs-btn-submit">
+          <i class="fa fa-check"></i> {% if form.instance.pk %}Save Changes{% else %}Publish Book{% endif %}
+        </button>
+        <a class="bs-btn-cancel" href="{% url 'ads:all' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
 $("#upload_form").submit(function() {
   console.log('Checking file size');

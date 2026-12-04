@@ -1,66 +1,512 @@
 {% extends "base_menu.html" %}
+{% load humanize %}
+
+{% block head %}
+<style>
+  .bs-page, .bs-page * {
+    box-sizing: border-box;
+  }
+
+  .bs-page {
+    padding: 18px 0 40px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #0f172a;
+  }
+
+  /* Header & Search Bar */
+  .bs-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    padding-bottom: 20px;
+    margin-bottom: 26px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .bs-title {
+    margin: 0 0 4px 0;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    color: #0f172a;
+  }
+
+  .bs-subtitle {
+    margin: 0;
+    font-size: 14px;
+    color: #64748b;
+  }
+
+  .bs-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .bs-search-form {
+    display: flex;
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .bs-search-form:focus-within {
+    border-color: #0f172a;
+    box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+  }
+
+  .bs-search-input {
+    border: none;
+    outline: none;
+    padding: 8px 12px;
+    font-size: 14px;
+    width: 210px;
+    color: #0f172a;
+    background: transparent;
+  }
+
+  .bs-search-btn, .bs-reset-btn {
+    border: none;
+    background: transparent;
+    padding: 8px 11px;
+    color: #475569;
+    cursor: pointer;
+    font-size: 14px;
+    text-decoration: none !important;
+    transition: color 0.15s, background 0.15s;
+  }
+
+  .bs-search-btn:hover, .bs-reset-btn:hover {
+    color: #0f172a;
+    background: #f1f5f9;
+  }
+
+  .bs-primary-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #0f172a;
+    color: #ffffff !important;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none !important;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .bs-primary-btn:hover {
+    background: #1e293b;
+    transform: translateY(-1px);
+  }
+
+  /* Responsive Card Grid */
+  .bs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 22px;
+  }
+
+  .bs-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+
+  .bs-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.12);
+    border-color: #cbd5e1;
+  }
+
+  .bs-cover-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 215px;
+    background: #f8fafc;
+    border-bottom: 1px solid #f1f5f9;
+    padding: 14px;
+    text-decoration: none !important;
+  }
+
+  .bs-cover-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 4px;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+  }
+
+  .bs-cover-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: #94a3b8;
+    font-size: 13px;
+  }
+
+  .bs-cover-placeholder i {
+    font-size: 36px;
+  }
+
+  .bs-card-body {
+    padding: 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bs-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    min-height: 26px;
+  }
+
+  .bs-price {
+    font-size: 17px;
+    font-weight: 700;
+    color: #047857;
+  }
+
+  .bs-fav-link {
+    text-decoration: none !important;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  .bs-card-title {
+    margin: 0 0 8px 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .bs-card-title a {
+    color: #0f172a;
+    text-decoration: none;
+  }
+
+  .bs-card-title a:hover {
+    color: #2563eb;
+  }
+
+  .bs-card-desc {
+    margin: 0 0 12px 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #64748b;
+    flex: 1;
+  }
+
+  .bs-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+  }
+
+  .bs-tag {
+    font-size: 11.5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+  }
+
+  .bs-card-footer {
+    padding: 11px 16px;
+    background: #f8fafc;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    color: #64748b;
+  }
+
+  .bs-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .bs-action-link {
+    color: #475569;
+    text-decoration: none !important;
+    font-weight: 500;
+  }
+
+  .bs-action-link:hover {
+    color: #0f172a;
+  }
+
+  .bs-action-delete:hover {
+    color: #dc2626;
+  }
+
+  /* Empty State */
+  .bs-empty {
+    text-align: center;
+    padding: 56px 20px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    color: #475569;
+  }
+
+  .bs-empty i {
+    font-size: 38px;
+    color: #94a3b8;
+    margin-bottom: 12px;
+  }
+
+/* Footer Bar */
+  .bs-bottom-bar {
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 13.5px;
+    color: #64748b;
+  }
+
+  .bs-footer-brand {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .bs-footer-title {
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .bs-author-name {
+    color: #0f172a !important;
+    font-weight: 600;
+    text-decoration: none !important;
+    border-bottom: 1px dashed #94a3b8;
+    padding-bottom: 1px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .bs-author-name:hover {
+    color: #2563eb !important;
+    border-color: #2563eb;
+  }
+
+  .bs-footer-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .bs-social-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #334155 !important;
+    font-size: 12.5px;
+    font-weight: 500;
+    text-decoration: none !important;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+
+  .bs-social-pill:hover {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #ffffff !important;
+  }
+
+  .bs-footer-sep {
+    color: #cbd5e1;
+  }
+
+  .bs-footer-nav {
+    color: #475569;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .bs-footer-nav:hover {
+    color: #0f172a;
+    text-decoration: underline;
+  }
+</style>
+{% endblock %}
+
 {% block content %}
+<div class="bs-page">
 
-<div style="float:right">
-<!-- https://www.w3schools.com/howto/howto_css_search_button.asp -->
-<form>
-  <input type="text" placeholder="Search.." name="search"
-  {% if search %} value="{{ search }}" {% endif %}
-  >
-  <button type="submit"><i class="fa fa-search"></i></button>
-<a href="{% url 'ads:all' %}"><i class="fa fa-undo"></i></a>
-</form>
-</div>
+  <!-- Header & Search Section -->
+  <div class="bs-header">
+    <div>
+      <h1 class="bs-title">Book Listings</h1>
+      <p class="bs-subtitle">Classified marketplace for books &mdash; browse, search by title or tags, and save your favorites.</p>
+    </div>
 
-<h1>Ads</h1>
-<p>
-{% if ad_list %}
-<ul>
-  {% for ad in ad_list %}
-    <li>
-        <a href="{% url 'ads:ad_detail'  ad.id %}">{{ ad.title }}</a>
-        {% if ad.owner == user %}
-        (<a href="{% url 'ads:ad_update' ad.id %}">Edit</a> |
-        <a href="{% url 'ads:ad_delete' ad.id %}">Delete</a>)
+    <div class="bs-controls">
+      <form class="bs-search-form" method="get">
+        <input class="bs-search-input" type="text" placeholder="Search books or tags..." name="search"
+          {% if search %} value="{{ search }}" {% endif %}>
+        <button class="bs-search-btn" type="submit" title="Search"><i class="fa fa-search"></i></button>
+        {% if search %}
+        <a class="bs-reset-btn" href="{% url 'ads:all' %}" title="Clear search"><i class="fa fa-undo"></i></a>
         {% endif %}
+      </form>
+      <a class="bs-primary-btn" href="{% url 'ads:ad_create' %}">
+        <i class="fa fa-plus"></i> Post a Book
+      </a>
+    </div>
+  </div>
 
-        {% if user.is_authenticated %}
-        <!-- Two hrefs with two stacked icons each - one showing and one hidden -->
-        <a href="#" onclick=
-            "favPost('{% url 'ads:ad_unfavorite' ad.id %}', {{ ad.id }} );return false;"
-            {% if ad.id not in favorites %} style="display: none;" {% endif %}
-            id="favorite_star_{{ad.id}}">
-        <span class="fa-stack" style="vertical-align: middle;">
-        <i class="fa fa-star fa-stack-1x" style="color: orange;"></i>
-        <i class="fa fa-star-o fa-stack-1x"></i>
-        </span>
-        </a>
-        <!-- the second href -->
-        <a href="#" onclick=
-             "favPost('{% url 'ads:ad_favorite' ad.id %}', {{ ad.id }} );return false;"
-            {% if ad.id in favorites %} style="display: none;" {% endif %}
-            id="unfavorite_star_{{ad.id}}">
-        <span class="fa-stack" style="vertical-align: middle;">
-        <i class="fa fa-star fa-stack-1x" style="display: none; color: orange;"></i>
-        <i class="fa fa-star-o fa-stack-1x"></i>
-        </span>
-        </a>
+  <!-- Listings Grid -->
+  {% if ad_list %}
+  <div class="bs-grid">
+    {% for ad in ad_list %}
+    <div class="bs-card">
+      <a class="bs-cover-link" href="{% url 'ads:ad_detail' ad.id %}">
+        {% if ad.content_type %}
+          <img class="bs-cover-img" src="{% url 'ads:ad_picture' ad.id %}" alt="{{ ad.title }}" loading="lazy">
+        {% else %}
+          <div class="bs-cover-placeholder">
+            <i class="fa fa-book"></i>
+            <span>No cover image</span>
+          </div>
         {% endif %}
-    </li>
-  {% endfor %}
-</ul>
-{% else %}
-  <p>There are no ads in the database.</p>
-{% endif %}
-</p>
-<p>
-<a href="{% url 'ads:ad_create' %}">Add an Ad</a> |
-{% if user.is_authenticated %}
-<a href="{% url 'logout' %}?next={% url 'ads:all' %}">Logout</a>
-{% else %}
-<a href="{% url 'login' %}?next={% url 'ads:all' %}">Login</a>
-{% endif %}
-</p>
+      </a>
+
+      <div class="bs-card-body">
+        <div class="bs-card-top">
+          <span class="bs-price">{% if ad.price is not None %}₹{{ ad.price }}{% endif %}</span>
+
+          {% if user.is_authenticated %}
+          <div>
+            <a href="#" class="bs-fav-link" title="Remove from favorites" onclick=
+                "favPost('{% url 'ads:ad_unfavorite' ad.id %}', {{ ad.id }} );return false;"
+                {% if ad.id not in favorites %} style="display: none;" {% endif %}
+                id="favorite_star_{{ad.id}}">
+              <span class="fa-stack" style="vertical-align: middle;">
+                <i class="fa fa-star fa-stack-1x" style="color: #f59e0b;"></i>
+                <i class="fa fa-star-o fa-stack-1x" style="color: #d97706;"></i>
+              </span>
+            </a>
+            <a href="#" class="bs-fav-link" title="Save to favorites" onclick=
+                "favPost('{% url 'ads:ad_favorite' ad.id %}', {{ ad.id }} );return false;"
+                {% if ad.id in favorites %} style="display: none;" {% endif %}
+                id="unfavorite_star_{{ad.id}}">
+              <span class="fa-stack" style="vertical-align: middle;">
+                <i class="fa fa-star fa-stack-1x" style="display: none; color: #f59e0b;"></i>
+                <i class="fa fa-star-o fa-stack-1x" style="color: #94a3b8;"></i>
+              </span>
+            </a>
+          </div>
+          {% endif %}
+        </div>
+
+        <h3 class="bs-card-title">
+          <a href="{% url 'ads:ad_detail' ad.id %}">{{ ad.title }}</a>
+        </h3>
+
+        <p class="bs-card-desc">{{ ad.text|truncatechars:90 }}</p>
+
+        {% if ad.tags.all %}
+        <div class="bs-tags">
+          {% for tag in ad.tags.all|slice:":3" %}
+          <span class="bs-tag">#{{ tag }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="bs-card-footer">
+        <span><i class="fa fa-clock-o"></i> {{ ad.updated_at|naturaltime }}</span>
+
+        <div class="bs-actions">
+          {% if ad.owner == user %}
+            <a class="bs-action-link" href="{% url 'ads:ad_update' ad.id %}" title="Edit"><i class="fa fa-pencil"></i> Edit</a>
+            <a class="bs-action-link bs-action-delete" href="{% url 'ads:ad_delete' ad.id %}" title="Delete"><i class="fa fa-trash"></i></a>
+          {% else %}
+            <a class="bs-action-link" href="{% url 'ads:ad_detail' ad.id %}">View &rarr;</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="bs-empty">
+    <i class="fa fa-book"></i>
+    <h3 style="margin: 0 0 8px 0; color: #0f172a;">No books found</h3>
+    <p style="margin: 0 0 18px 0;">
+      {% if search %}
+        No listings matched "<strong>{{ search }}</strong>". Try another keyword or clear your search.
+      {% else %}
+        There are no book listings in the database yet.
+      {% endif %}
+    </p>
+    {% if search %}
+      <a class="bs-primary-btn" href="{% url 'ads:all' %}">Show All Books</a>
+    {% else %}
+      <a class="bs-primary-btn" href="{% url 'ads:ad_create' %}">Post the First Book</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+<!-- Bottom Bar -->
+  <div class="bs-bottom-bar">
+    <div class="bs-footer-brand">
+      <span class="bs-footer-title">The Book-Shelf</span>
+      <span class="bs-footer-sep">&middot;</span>
+      <span>
+        Built with Django by
+        <a class="bs-author-name" href="https://linkedin.com/in/rajdhadankar" target="_blank" rel="noopener noreferrer">Raj Dhadankar</a>
+      </span>
+    </div>
+
+    <div class="bs-footer-links">
+      <a class="bs-social-pill" href="https://github.com/rajdhadankar/Classified-Ad-Website" target="_blank" rel="noopener noreferrer">
+        <i class="fa fa-github"></i> Source Code
+      </a>
+      <a class="bs-social-pill" href="https://linkedin.com/in/rajdhadankar" target="_blank" rel="noopener noreferrer">
+        <i class="fa fa-linkedin-square"></i> LinkedIn
+      </a>
+      <span class="bs-footer-sep">|</span>
+      <a class="bs-footer-nav" href="{% url 'ads:ad_create' %}">Post a Book</a>
+      <span class="bs-footer-sep">&middot;</span>
+      {% if user.is_authenticated %}
+        <a class="bs-footer-nav" href="{% url 'logout' %}?next={% url 'ads:all' %}">Logout</a>
+      {% else %}
+        <a class="bs-footer-nav" href="{% url 'login' %}?next={% url 'ads:all' %}">Login</a>
+      {% endif %}
+    </div>
+  </div>
+
 <script>
 function favPost(url, ad_id) {
     console.log('Requesting JSON');

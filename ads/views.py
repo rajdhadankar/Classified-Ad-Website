@@ -17,39 +17,38 @@ from django.db.models import Q
 
 class AdListView(OwnerListView):
     model = Ad
-    # By convention:
     template_name = "ads/ad_list.html"
 
-    def get(self, request) :
+    def get(self, request):
+        strval = request.GET.get("search", "").strip()
+        if strval:
+            query = Q(title__icontains=strval)
+            query.add(Q(text__icontains=strval), Q.OR)
+            query.add(Q(tags__name__icontains=strval), Q.OR)
+            objects = (
+                Ad.objects.filter(query)
+                .select_related("owner")
+                .prefetch_related("tags")
+                .distinct()
+                .order_by("-updated_at")
+            )
+        else:
+            objects = (
+                Ad.objects.select_related("owner")
+                .prefetch_related("tags")
+                .order_by("-updated_at")
+            )
 
-        strval =  request.GET.get("search", False)
-        if strval :
-            # Simple title-only search
-            # objects = Ad.objects.filter(title__contains=strval).select_related().order_by('-updated_at')[:10]
-
-            # Multi-field search
-            query = Q(title__contains=strval)
-            query.add(Q(text__contains=strval), Q.OR)
-            query.add(Q(tags__name__in=[strval]), Q.OR)
-            objects = Ad.objects.filter(query).select_related().distinct().order_by('-updated_at')[:10]
-        else :
-            # try both versions with > 4 ads and watch the queries that happen
-            objects = Ad.objects.all().order_by('-updated_at')[:10]
-            # objects = Ad.objects.select_related().all().order_by('-updated_at')[:10]
-
-        # Augment the ad_list
-        for obj in objects:
-            obj.natural_updated = naturaltime(obj.updated_at)
-
-        ad_list = Ad.objects.all()
-        favorites = list()
+        favorites = []
         if request.user.is_authenticated:
-            # rows = [{'id': 2}, {'id': 4} ... ]  (A list of rows)
-            rows = request.user.favorite_ads.values('id')
-            # favorites = [2, 4, ...] using list comprehension
-            favorites = [ row['id'] for row in rows ]
-        ctx = {'ad_list' : ad_list, 'favorites': favorites, 'ad_list' : objects, 'search': strval}
-        dump_queries()
+            rows = request.user.favorite_ads.values("id")
+            favorites = [row["id"] for row in rows]
+
+        ctx = {
+            "ad_list": objects,
+            "favorites": favorites,
+            "search": strval,
+        }
         return render(request, self.template_name, ctx)
 
 

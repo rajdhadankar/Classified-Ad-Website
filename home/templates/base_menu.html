@@ -1,36 +1,135 @@
 {% extends "base_bootstrap.html" %}
 {% block navbar %}
 {% load app_tags %}
-<nav class="navbar navbar-default navbar-inverse">
+<style>
+  .bs-navbar.navbar-inverse {
+    background-color: #0f172a;
+    background-image: none;
+    border: none;
+    border-radius: 10px;
+    margin-top: 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.25);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  .bs-navbar .navbar-brand {
+    color: #ffffff !important;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bs-navbar .navbar-brand:hover {
+    color: #e2e8f0 !important;
+  }
+
+  .bs-navbar .navbar-nav > li > a {
+    color: #cbd5e1;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.15s, background-color 0.15s;
+  }
+
+  .bs-navbar .navbar-nav > li > a:hover,
+  .bs-navbar .navbar-nav > li > a:focus {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .bs-navbar .navbar-nav > .active > a,
+  .bs-navbar .navbar-nav > .active > a:hover,
+  .bs-navbar .navbar-nav > .active > a:focus,
+  .bs-navbar .navbar-nav > .open > a,
+  .bs-navbar .navbar-nav > .open > a:hover,
+  .bs-navbar .navbar-nav > .open > a:focus {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.14);
+    background-image: none;
+    box-shadow: none;
+  }
+
+  .bs-navbar .bs-nav-user {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 8px;
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+  }
+
+  .bs-navbar .bs-nav-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+
+  .bs-navbar .dropdown-menu {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.18);
+    margin-top: 6px;
+    padding: 6px 0;
+  }
+
+  .bs-navbar .dropdown-menu > li > a {
+    color: #334155;
+    font-size: 13.5px;
+    padding: 8px 16px;
+  }
+
+  .bs-navbar .dropdown-menu > li > a:hover {
+    background-color: #f8fafc;
+    color: #dc2626;
+  }
+</style>
+
+<nav class="navbar navbar-default navbar-inverse bs-navbar">
   <div class="container-fluid">
     <div class="navbar-header">
-        <a class="navbar-brand" href="/">{{ settings.APP_NAME }}</a>
+      <a class="navbar-brand" href="{% url 'ads:all' %}">
+        <i class="fa fa-book"></i> {{ settings.APP_NAME }}
+      </a>
     </div>
-    <!-- https://stackoverflow.com/questions/22047251/django-dynamically-get-view-url-and-check-if-its-the-current-page -->
+
     <ul class="nav navbar-nav">
-      {% url 'ads' as ads %}
-      <li {% if request.get_full_path == ads %}class="active"{% endif %}>
-          <a href="{% url 'ads:all' %}">Ads</a></li>
+      {% url 'ads:all' as ads_url %}
+      <li {% if request.get_full_path == ads_url %}class="active"{% endif %}>
+        <a href="{% url 'ads:all' %}">Browse Books</a>
+      </li>
     </ul>
+
     <ul class="nav navbar-nav navbar-right">
-        {% if user.is_authenticated %}
-        <li>
-        <a href="{% url 'ads:ad_create' %}">Create Ad</a>
-        </li>
-        <li><a href="#">{{ user.username }}</a></li>
-        <li class="dropdown">
-            <a href="#" data-toggle="dropdown" class="dropdown-toggle">
-                <img style="width: 25px;" src="{{ user|gravatar:60 }}"/><b class="caret"></b>
+      {% if user.is_authenticated %}
+      <li>
+        <a href="{% url 'ads:ad_create' %}">
+          <i class="fa fa-plus-circle"></i> Post a Book
+        </a>
+      </li>
+      <li class="dropdown">
+        <a href="#" data-toggle="dropdown" class="dropdown-toggle bs-nav-user">
+          <img class="bs-nav-avatar" src="{{ user|gravatar:60 }}" alt="{{ user.username }}"/>
+          <span>{{ user.username }}</span>
+          <b class="caret"></b>
+        </a>
+        <ul class="dropdown-menu">
+          <li>
+            <a href="{% url 'logout' %}?next={% url 'ads:all' %}">
+              <i class="fa fa-sign-out"></i> Logout
             </a>
-            <ul class="dropdown-menu">
-                <li><a href="{% url 'logout' %}?next={% url 'ads:all' %}">Logout</a></li>
-            </ul>
-        </li>
-        {% else %}
-        <li>
-        <a href="{% url 'login' %}?next={% url 'ads:all' %}">Login</a>
-        </li>
-        {% endif %}
+          </li>
+        </ul>
+      </li>
+      {% else %}
+      <li>
+        <a href="{% url 'login' %}?next={% url 'ads:all' %}">
+          <i class="fa fa-sign-in"></i> Login
+        </a>
+      </li>
+      {% endif %}
     </ul>
   </div>
 </nav>

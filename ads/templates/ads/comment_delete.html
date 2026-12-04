@@ -1,13 +1,133 @@
-{% extends "base_bootstrap.html" %}
+{% extends "base_menu.html" %}
+
+{% block head %}
+<style>
+  .bs-cdel-page, .bs-cdel-page * {
+    box-sizing: border-box;
+  }
+
+  .bs-cdel-page {
+    padding: 40px 0 60px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #0f172a;
+    max-width: 540px;
+    margin: 0 auto;
+  }
+
+  .bs-cdel-card {
+    background: #ffffff;
+    border: 1px solid #fecaca;
+    border-radius: 14px;
+    padding: 32px;
+    text-align: center;
+    box-shadow: 0 8px 24px -8px rgba(220, 38, 38, 0.12);
+  }
+
+  .bs-cdel-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: #fef2f2;
+    color: #dc2626;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin-bottom: 16px;
+  }
+
+  .bs-cdel-title {
+    margin: 0 0 10px 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .bs-cdel-subtitle {
+    margin: 0 0 16px 0;
+    font-size: 14.5px;
+    color: #475569;
+  }
+
+  .bs-cdel-quote {
+    margin: 0 0 26px 0;
+    padding: 14px 16px;
+    background: #f8fafc;
+    border-left: 3px solid #cbd5e1;
+    border-radius: 6px;
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #1e293b;
+    word-break: break-word;
+  }
+
+  .bs-cdel-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .bs-btn-danger {
+    background: #dc2626;
+    color: #ffffff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .bs-btn-danger:hover {
+    background: #b91c1c;
+  }
+
+  .bs-btn-cancel {
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 20px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #334155;
+    background: #ffffff;
+    text-decoration: none !important;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .bs-btn-cancel:hover {
+    background: #f8fafc;
+    color: #0f172a;
+  }
+</style>
+{% endblock %}
+
 {% block content %}
-<h1>Delete Comment</h1>
+<div class="bs-cdel-page">
+  <div class="bs-cdel-card">
+    <div class="bs-cdel-icon">
+      <i class="fa fa-comment-o"></i>
+    </div>
+    <h1 class="bs-cdel-title">Delete Comment?</h1>
+    <p class="bs-cdel-subtitle">Are you sure you want to permanently remove this comment?</p>
 
-<p>Are you sure you want to delete</p>
-<p>{{ comment.text }}?</p>
+    <div class="bs-cdel-quote">
+      "{{ comment.text }}"
+    </div>
 
-<form action="" method="POST">
-  {% csrf_token %}
-  <input type="submit"  class="btn btn-primary" value="Yes, delete.">
-  <a href="{% url 'ads:ad_detail' comment.ad.id %}" class="btn btn-secondary">Cancel</a>
-</form>
+    <form action="" method="POST">
+      {% csrf_token %}
+      <div class="bs-cdel-actions">
+        <button type="submit" class="bs-btn-danger">
+          <i class="fa fa-trash"></i> Yes, Delete
+        </button>
+        <a class="bs-btn-cancel" href="{% url 'ads:ad_detail' comment.ad.id %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
 {% endblock %}

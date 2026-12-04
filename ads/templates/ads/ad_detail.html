@@ -1,98 +1,447 @@
 {% extends "base_menu.html" %}
-{% load humanize %} <!-- https://docs.djangoproject.com/en/3.0/ref/contrib/humanize -->
+{% load humanize %}
+{% load crispy_forms_tags %}
 
 {% block head %}
 <style>
-.overlay{
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 10;
-  display: none;
-  background-color: rgba(0,0,0,0.5); /*dim the background*/
-}
+  .bs-detail-page, .bs-detail-page * {
+    box-sizing: border-box;
+  }
+
+  .bs-detail-page {
+    padding: 18px 0 48px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #0f172a;
+  }
+
+  /* Fullscreen Image Lightbox */
+  .bs-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1050;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(15, 23, 42, 0.85);
+    padding: 24px;
+    cursor: zoom-out;
+  }
+
+  .bs-overlay img {
+    max-width: 90%;
+    max-height: 88vh;
+    border-radius: 8px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    background: #ffffff;
+  }
+
+  /* Top Back Navigation */
+  .bs-back-bar {
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .bs-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none !important;
+  }
+
+  .bs-back-link:hover {
+    color: #0f172a;
+  }
+
+  /* Main Detail Card */
+  .bs-detail-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(260px, 380px) 1fr;
+    box-shadow: 0 6px 20px -8px rgba(15, 23, 42, 0.08);
+    margin-bottom: 28px;
+  }
+
+  .bs-detail-media {
+    background: #f8fafc;
+    border-right: 1px solid #f1f5f9;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 320px;
+  }
+
+  .bs-detail-img {
+    max-width: 100%;
+    max-height: 380px;
+    object-fit: contain;
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    cursor: zoom-in;
+    transition: transform 0.2s ease;
+  }
+
+  .bs-detail-img:hover {
+    transform: scale(1.02);
+  }
+
+  .bs-zoom-hint {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  .bs-no-image {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    color: #94a3b8;
+    font-size: 14px;
+  }
+
+  .bs-no-image i {
+    font-size: 48px;
+  }
+
+  .bs-detail-info {
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bs-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: #64748b;
+  }
+
+  .bs-owner-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .bs-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #334155;
+    background: #ffffff;
+    text-decoration: none !important;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+
+  .bs-btn-outline:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    color: #0f172a;
+  }
+
+  .bs-btn-danger:hover {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #dc2626;
+  }
+
+  .bs-detail-title {
+    margin: 0 0 12px 0;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #0f172a;
+  }
+
+  .bs-detail-price {
+    display: inline-block;
+    font-size: 24px;
+    font-weight: 700;
+    color: #047857;
+    margin-bottom: 18px;
+  }
+
+  .bs-detail-desc {
+    font-size: 15px;
+    line-height: 1.65;
+    color: #334155;
+    margin: 0 0 22px 0;
+    white-space: pre-line;
+  }
+
+  .bs-detail-tags {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bs-tags-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+  }
+
+  .bs-tag-pill {
+    font-size: 12.5px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+  }
+
+  /* Comments Section */
+  .bs-comments-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 24px 28px;
+  }
+
+  .bs-comments-heading {
+    margin: 0 0 18px 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bs-count-badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475569;
+  }
+
+  .bs-comment-form-wrap {
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .bs-submit-btn {
+    background: #0f172a;
+    color: #ffffff;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .bs-submit-btn:hover {
+    background: #1e293b;
+  }
+
+  .bs-login-prompt {
+    padding: 14px 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #475569;
+    margin-bottom: 20px;
+  }
+
+  .bs-login-prompt a {
+    color: #0f172a;
+    font-weight: 600;
+  }
+
+  .bs-comment-item {
+    padding: 14px 0;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .bs-comment-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .bs-comment-text {
+    margin: 0 0 6px 0;
+    font-size: 14.5px;
+    color: #1e293b;
+    line-height: 1.5;
+  }
+
+  .bs-comment-meta {
+    font-size: 12.5px;
+    color: #64748b;
+  }
+
+  .bs-comment-del {
+    color: #94a3b8;
+    font-size: 14px;
+    padding: 4px 6px;
+  }
+
+  .bs-comment-del:hover {
+    color: #dc2626;
+  }
+
+  .bs-empty-comments {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+  }
+
+  @media (max-width: 768px) {
+    .bs-detail-card {
+      grid-template-columns: 1fr;
+    }
+    .bs-detail-media {
+      border-right: none;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .bs-detail-info {
+      padding: 20px;
+    }
+  }
 </style>
 {% endblock %}
 
 {% block content %}
+<div class="bs-detail-page">
 
+  {% if ad.content_type %}
+  <div id="overlay" class="bs-overlay" onclick="this.style.display='none';">
+    <img src="{% url 'ads:ad_picture' ad.id %}" alt="{{ ad.title }}">
+  </div>
+  {% endif %}
 
+  <!-- Back Navigation -->
+  <div class="bs-back-bar">
+    <a class="bs-back-link" href="{% url 'ads:all' %}">
+      <i class="fa fa-arrow-left"></i> Back to Book Listings
+    </a>
+  </div>
 
+  <!-- Main Book Card -->
+  <div class="bs-detail-card">
+    <div class="bs-detail-media">
+      {% if ad.content_type %}
+        <img class="bs-detail-img" src="{% url 'ads:ad_picture' ad.id %}" alt="{{ ad.title }}"
+             onclick="document.getElementById('overlay').style.display='flex';">
+        <span class="bs-zoom-hint"><i class="fa fa-search-plus"></i> Click cover to zoom</span>
+      {% else %}
+        <div class="bs-no-image">
+          <i class="fa fa-book"></i>
+          <span>No cover image available</span>
+        </div>
+      {% endif %}
+    </div>
 
+    <div class="bs-detail-info">
+      <div class="bs-meta-row">
+        <span><i class="fa fa-clock-o"></i> Updated {{ ad.updated_at|naturaltime }}</span>
+        {% if ad.owner == user %}
+        <div class="bs-owner-actions">
+          <a class="bs-btn-outline" href="{% url 'ads:ad_update' ad.id %}">
+            <i class="fa fa-pencil"></i> Edit
+          </a>
+          <a class="bs-btn-outline bs-btn-danger" href="{% url 'ads:ad_delete' ad.id %}">
+            <i class="fa fa-trash"></i> Delete
+          </a>
+        </div>
+        {% endif %}
+      </div>
 
-{% if ad.content_type %}
-<div id="overlay" class="overlay" style="text-align: center;"
-   onclick="document.getElementById('overlay').style.display = 'none';" >
-<img style="width:90%;margin-top: 50px; border:3px solid black;" src="{% url 'ads:ad_picture' ad.id %}">
+      <h1 class="bs-detail-title">{{ ad.title }}</h1>
+      <div class="bs-detail-price">₹{{ ad.price }}</div>
+
+      <p class="bs-detail-desc">{{ ad.text }}</p>
+
+      {% if ad.tags.all %}
+      <div class="bs-detail-tags">
+        <span class="bs-tags-label"><i class="fa fa-tags"></i> Tags:</span>
+        {% for tag in ad.tags.all %}
+          <span class="bs-tag-pill">#{{ tag }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Comments Section -->
+  <div class="bs-comments-card">
+    <h2 class="bs-comments-heading">
+      Comments <span class="bs-count-badge">{{ comments|length }}</span>
+    </h2>
+
+    {% if user.is_authenticated %}
+    <div class="bs-comment-form-wrap">
+      <form method="post" action="{% url 'ads:ad_comment_create' ad.id %}">
+        {% csrf_token %}
+        {{ comment_form|crispy }}
+        <div style="margin-top: 10px; display: flex; gap: 10px; align-items: center;">
+          <button type="submit" class="bs-submit-btn">Post Comment</button>
+          <a class="bs-btn-outline" href="{% url 'ads:all' %}">Back to Listings</a>
+        </div>
+      </form>
+    </div>
+    {% else %}
+    <div class="bs-login-prompt">
+      Want to ask a question about this book? <a href="{% url 'login' %}?next={% url 'ads:ad_detail' ad.id %}">Log in</a> to post a comment.
+    </div>
+    {% endif %}
+
+    {% if comments %}
+      {% for comment in comments %}
+      <div class="bs-comment-item">
+        <div>
+          <p class="bs-comment-text">{{ comment.text }}</p>
+          <span class="bs-comment-meta">
+            <strong>{{ comment.owner }}</strong> &middot; {{ comment.updated_at|naturaltime }}
+          </span>
+        </div>
+        {% if user == comment.owner %}
+          <a class="bs-comment-del" href="{% url 'ads:ad_comment_delete' comment.id %}" title="Delete comment">
+            <i class="fa fa-trash"></i>
+          </a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="bs-empty-comments">No comments yet. Be the first to share a note or question!</p>
+    {% endif %}
+  </div>
+
 </div>
-{% endif %}
-
-<span style="float: right;">
-({{ ad.updated_at|naturaltime }})
-{% if ad.owner == user %}
-<a href="{% url 'ads:ad_update' ad.id %}"><i class="fa fa-pencil"></i></a>
-<a href="{% url 'ads:ad_delete' ad.id %}"><i class="fa fa-trash"></i></a>
-{% endif %}
-</span>
-
-<h1>{{ ad.title }}</h1>
-
-{% if ad.content_type %}
-<img style="float:right; max-width:50%;" src="{% url 'ads:ad_picture' ad.id %}"
-    onclick="document.getElementById('overlay').style.display = 'block';">
-{% endif %}
-
-
-<p><h4>
-{{ ad.text }}
-</h4></p>
-<p><h4>
-₹{{ ad.price }}
-</h4></p>
-<p>
-</p>
-<p>
-<a href="{% url 'ads:all' %}">All ads</a>
-</p>
-
-
-{% if user.is_authenticated %}
-<br clear="all"/>
-<p></p>
-
-
-<p>
-{% load crispy_forms_tags %}
-<form method="post" action="{% url 'ads:ad_comment_create' ad.id %}">
-    {% csrf_token %}
-    {{ comment_form|crispy }}
-
-<input type="submit" value="Submit">
-<input type="submit" value="All Ads" onclick="window.location.href='{% url 'ads:all' %}';return false;">
-</form>
-</p>
-{% endif %}
-<p><b>All Comments</b></p>
-{% for comment in comments %}
-<p> {{ comment.text }}
-({{ comment.updated_at|naturaltime }})
-{% if user == comment.owner %}
-<a href="{% url 'ads:ad_comment_delete' comment.id %}"><i class="fa fa-trash"></i></a>
-{% endif %}
-</p>
-{% endfor %}
-
-
-{% if ad.tags.all %}
-<p>Tags:
-  {% for tag in ad.tags.all %}
-  <span style="border:1px grey solid; background-color: LightGreen;">{{ tag }}</span>
-  {% endfor %}
-</p>
-{% endif %}
-
-
-
 {% endblock %}
